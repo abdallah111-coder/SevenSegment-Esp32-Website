@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>ESP32 7-Segment Control</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f0f0f0;
+    }
+
+    .container {
+      margin-top: 50px;
+      background: white;
+      padding: 20px;
+      display: inline-block;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #aaa;
+    }
+
+    .btn-group {
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 15px 25px;
+      margin: 10px;
+      font-size: 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #007bff;
+      color: white;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    #status {
+      font-weight: bold;
+      margin-top: 20px;
+      font-size: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>ESP32 7-Segment Display Control</h2>
+
+    <div class="btn-group">
+      <button class="numBtn" data-value="0">0</button>
+      <button class="numBtn" data-value="1">1</button>
+      <button class="numBtn" data-value="2">2</button>
+      <button class="numBtn" data-value="3">3</button>
+      <button class="numBtn" data-value="4">4</button>
+      <button class="numBtn" data-value="5">5</button>
+      <button class="numBtn" data-value="6">6</button>
+      <button class="numBtn" data-value="7">7</button>
+      <button class="numBtn" data-value="8">8</button>
+      <button class="numBtn" data-value="9">9</button>
+    </div>
+
+    <div id="status">Current Value: --</div>
+  </div>
+
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyDyRwvamyq6Qg5NyJTRZ4C38hTguhw1wYg",
+        authDomain: "robotics-project-7segement.firebaseapp.com",
+        databaseURL: "https://robotics-project-7segement-default-rtdb.firebaseio.com",
+        projectId: "robotics-project-7segement",
+        storageBucket: "robotics-project-7segement.firebasestorage.app",
+        messagingSenderId: "1072261811297",
+        appId: "1:1072261811297:web:2a2d243ba2b59680802e20"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const statusEl = document.getElementById('status');
+    const buttons = document.querySelectorAll('.numBtn');
+
+    // Listen for current value from DB
+    onValue(ref(db, 'sevenSegment/value'), (snapshot) => {
+      const val = snapshot.val();
+      statusEl.textContent = val !== null ? `Current Value: ${val}` : "Current Value: --";
+    });
+
+    // Add click events for buttons
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const value = Number(btn.getAttribute('data-value'));
+        set(ref(db, 'sevenSegment/value'), value);
+      });
+    });
+  </script>  
+</body>
+</html>
